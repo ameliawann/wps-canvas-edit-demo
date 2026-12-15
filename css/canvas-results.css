@@ -1,0 +1,230 @@
+/* 只在表格画布里展示实验入口。 */
+.cr-switch,.cr-results,.cr-notice {
+  --cr-ink:var(--kd-color-text-primary);
+  --cr-muted:var(--kd-color-text-secondary);
+  --cr-accent:var(--kd-color-brand-normal);
+  --cr-line:var(--kd-color-line-light);
+  --cr-fill:var(--kd-color-fill-light);
+  display:flex; align-items:center; box-sizing:border-box;
+  color:var(--cr-ink); background:var(--kd-color-fill-base);
+  border:1px solid var(--kd-color-line-regular); border-radius:12px;
+  box-shadow:0 4px 18px #15253715,0 1px 4px #15253708;
+  font-size:13px; line-height:20px; font-weight:400;
+}
+:is(.cr-switch,.cr-results,.cr-notice) button {
+  background:transparent; border:0; padding:0 7px; height:26px; border-radius:6px;
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  white-space:nowrap; font:inherit; color:inherit; cursor:pointer;
+}
+:is(.cr-switch,.cr-results,.cr-notice) button:hover { background:var(--kd-color-state-hover); }
+:is(.cr-switch,.cr-results,.cr-notice) button:focus-visible { outline:2px solid var(--cr-accent); }
+.cr-switch { position:fixed; z-index:1010; bottom:54px; left:16px; padding:4px; gap:3px; }
+.cr-switch button { padding:0 10px; font-size:12px; height:28px; color:var(--cr-muted); }
+.cr-switch button[aria-pressed=true],.cr-switch button[aria-pressed=true]:hover { color:white; background:var(--cr-accent); }
+.cr-caption { font-size:12px; padding:0 10px; margin-left:3px; border-left:1px solid var(--kd-color-line-regular); line-height:16px; color:var(--cr-muted); }
+.cr-switch [data-restore-canvas] { color:var(--cr-accent); }
+
+.cr-prefix {color:var(--cr-muted); font-size:12px; padding:0 8px}
+.range-tools .lui-et-entry {width:150px;cursor:text;box-sizing:border-box}
+.range-tools .lui-et-entry span {font-size:13px;color:var(--kd-color-text-secondary);margin-left:2px;white-space:nowrap}
+.range-tools .lui-et-entry:hover svg .lx-eye {animation:none}
+.range-questions {max-width:calc(100vw - 16px)}
+.cr-results {width:268px;max-width:calc(100vw - 20px);padding:7px;position:relative;flex-direction:column;align-items:stretch;border-radius:10px}
+.cr-results svg {flex-shrink:0}
+.cr-head {display:flex;align-items:center;gap:6px;min-height:24px;margin:0 7px 3px;font-size:12px;color:var(--cr-muted)}
+.cr-results .cr-content {display:flex;flex-direction:column;gap:0;font-size:13px;font-weight:400}
+.cr-results :is(.cr-item,.cr-route) {
+  box-sizing:border-box;width:100%;min-height:34px;height:auto;padding:6px 7px;gap:9px;
+  justify-content:flex-start;text-align:left;font-size:13px;font-weight:400;line-height:18px;
+}
+:is(.cr-item,.cr-route)>svg {
+  flex:none;width:16px;height:16px;color:var(--kd-color-icon-secondary);
+  --kd-color-icon-primary:var(--kd-color-icon-secondary);
+}
+.cr-detail,.cr-destination,.cr-action {
+  flex:none;font-size:12px;font-weight:400;line-height:18px;color:var(--cr-muted);white-space:nowrap;
+}
+.cr-detail {font-variant-numeric:tabular-nums}
+.cr-item .cr-task {min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cr-item .cr-action {
+  visibility:hidden;display:inline-flex;align-items:center;gap:7px;margin-left:auto;
+  flex:0 1 auto;min-width:0;color:var(--kd-color-text-brand);
+}
+.cr-stat .cr-task {flex:none}
+.cr-stat .cr-action {color:var(--cr-muted)}
+.cr-formula {min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cr-results :is(.cr-item,.cr-route,.cr-swatch):is(:hover,:focus-visible) {background:var(--kd-color-state-hover)}
+.cr-item:is(:hover,:focus-visible) .cr-action {visibility:visible}
+.cr-results:is([data-kind=calc],[data-kind=rule],[data-kind=date],[data-kind=tasks]) {width:312px}
+.cr-results[data-kind=style] {width:342px}
+/* 面板展开时只增加间距。窄窗口中缩略图等比缩小，遮罩跟随图面。 */
+.cr-results .cr-style {flex-direction:row;justify-content:space-evenly;padding-bottom:3px;gap:3px}
+.cr-style .cr-swatch {position:relative;box-sizing:border-box;flex:0 1 106px;min-width:0;height:auto;padding:5px}
+.cr-swatch:has(.cr-beautify):is(:hover,:focus-visible)::before {
+  content:'';position:absolute;inset:5px;background:rgba(25,43,62,.18);pointer-events:none;
+}
+.cr-swatch .cr-beautify {
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);visibility:hidden;
+  padding:0 8px;line-height:24px;font-size:12px;font-weight:400;
+  color:var(--cr-ink);background:var(--kd-color-fill-base);border-radius:5px;box-shadow:0 1px 5px #142e5530;
+}
+.cr-swatch:is(:hover,:focus-visible) .cr-beautify {visibility:visible}
+.cr-mini {display:grid;grid-template-columns:repeat(3,1fr);width:100%;aspect-ratio:2 / 1;border-block:1px solid #6ca2d7;background:white;box-sizing:border-box}
+.cr-mini i {display:grid;place-items:center}
+.cr-mini i:before {content:'';width:65%;height:1px;background:#7291a9}
+.cr-mini i:nth-child(6n+4),.cr-mini i:nth-child(6n+5),.cr-mini i:nth-child(6n+6) {background:#d8ebfc}
+.cr-mini1 {gap:1px;background:#97b6d4;border:1px solid #97b6d4}
+.cr-mini1 i:nth-child(n) {background:white}
+.cr-mini2 i:nth-child(-n+3) {background:#5196d0}
+.cr-mini2 i:nth-child(-n+3):before {background:white}
+.cr-results[data-kind=chart] {width:360px}
+.cr-chart .cr-picker {height:26px;border:1px solid var(--kd-color-line-regular);border-radius:5px;padding:0 6px;font:inherit;color:inherit;background:white;cursor:pointer}
+.cr-plot {background:white;border:1px solid var(--kd-color-line-light);padding:8px 6px 3px;margin:7px 2px;color:#41464b;box-sizing:border-box}
+.cr-plot-title {font-size:12px;line-height:18px;text-align:center}
+.cr-plot svg {display:block;width:100%;max-height:168px;fill:#5c646b;font-size:10px}
+.cr-inserted {position:absolute;z-index:4;width:340px;margin:0;box-shadow:0 2px 8px #142e5512;border-color:var(--kd-color-line-regular)}
+.cr-results button.cr-insert {margin:1px 2px 2px auto;height:28px;background:var(--cr-accent);color:white;padding:0 12px;font-size:12px}
+.cr-results button.cr-insert:hover {background:var(--kd-color-brand-hover,var(--cr-accent));filter:brightness(.96)}
+
+/* 结果始终在输入框外，箭头用于提示词，预览项直接作用于表格。 */
+.cr-composer .lui-et-inline-chips {max-width:65%;overflow-x:auto;scrollbar-width:none}
+.cr-composer .lui-chip {padding:4px 8px;font-size:12px}
+.cr-composer .lui-chip svg {color:var(--kd-color-icon-secondary);flex:none}
+.cr-composer>.cr-results {position:absolute;top:calc(100% + 6px);left:0;max-width:100%}
+.cr-composer>.cr-results.above {top:auto;bottom:calc(100% + 6px)}
+/* 方案 2 · 从入口原位展开，建议与输入框等宽。 */
+.cr-brand,.cr-ref,.cr-expanded .lui-et-inline-chips {display:none}
+.lui-bar.cr-expanded {width:452px;max-width:calc(100vw - 20px)}
+.cr-expanded .lui-bar-card {
+  display:grid;grid-template-columns:22px minmax(0,1fr) 30px;grid-template-rows:auto 28px;
+  column-gap:5px;row-gap:6px;width:100%;padding:11px 11px 9px;min-height:0;overflow:hidden;
+  border-radius:14px;border-color:var(--kd-color-line-regular);box-shadow:0 5px 20px #172b421a,0 1px 4px #172b420a;
+}
+.cr-expanded .lui-bar-card:focus-within {border-color:color-mix(in srgb,var(--kd-color-brand-normal) 54%,white)}
+.cr-expanded .cr-brand {display:block;grid-area:1/1;align-self:start;margin:3px 0 0 2px;width:16px;height:16px}
+.cr-expanded .lui-bar-input {
+  grid-area:1/2/2/4;width:100%;min-height:44px;line-height:22px;font-size:14px;
+  padding:0 1px;align-self:start;margin:0;caret-color:var(--kd-color-brand-normal);
+}
+.cr-expanded .lui-bar-input::placeholder {color:var(--kd-color-text-secondary)}
+.cr-expanded .lui-et-add {grid-area:2/1;margin-left:-4px}
+.cr-expanded .cr-ref {
+  grid-area:2/2;display:inline-flex;align-items:center;justify-self:start;gap:5px;
+  color:var(--kd-color-text-secondary);font-size:12px;line-height:20px;white-space:nowrap;
+}
+.cr-ref::before {content:'';width:1px;height:12px;background:var(--kd-color-line-regular);margin:0 5px 0 1px}
+.lui-bar.cr-expanded.lui-et-composer .lui-bar-send {grid-area:2/3;display:inline-flex;justify-self:end;margin:0;background:var(--kd-color-brand-normal)}
+.cr-expanded .lui-bar-send:disabled {background:var(--kd-color-icon-secondary);opacity:.35;cursor:default}
+.cr-expanded .lui-bar-send:not(:disabled):hover {filter:brightness(.94)}
+.cr-expanded .lui-bar-card :is(.cr-ref,.lui-bar-send,.lui-et-add) {animation:cr-reveal .2s .08s both}
+@keyframes cr-reveal {from {opacity:0;translate:0 -4px}}
+.cr-expanded>.cr-results[data-kind] {
+  width:100%;max-width:100%;padding:7px;border-radius:12px;
+  box-shadow:0 4px 16px #172b4212,0 1px 4px #172b4208;overscroll-behavior:contain;
+}
+.cr-results .cr-chart {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px;padding:0 7px}
+.cr-chart .cr-plot {grid-area:1/1/3/2;margin:0;min-width:0;line-height:16px}
+.cr-chart .cr-plot svg {max-height:102px}
+.cr-chart .cr-picker {align-self:end;width:100%}
+.cr-results .cr-chart .cr-insert {margin:0;align-self:start}
+.cr-expanded .cr-content+.cr-routes {padding-top:4px;margin-top:5px;border-top:1px solid var(--cr-line)}
+.cr-routes {display:flex;flex-direction:column}
+.cr-results .cr-route {white-space:normal}
+.range-questions .cr-route .cr-task {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.range-questions .cr-fill:not(:hover,:focus-visible) .cr-destination {visibility:hidden}
+.cr-destination {margin-left:auto;display:inline-flex;align-items:center;gap:4px}
+.cr-destination svg {width:13px;height:13px}
+.cr-loading {display:flex;flex-direction:column;gap:10px;margin:5px 6px 8px}
+.cr-loading .range-placeholder {width:74%;height:13px;border-radius:5px}
+.cr-loading .range-placeholder:nth-child(2) {width:54%}
+.cr-loading .range-placeholder:nth-child(3) {width:62%}
+@media (prefers-reduced-motion:no-preference) {
+  .cr-expanded .cr-content+.cr-routes {animation:cr-reveal .15s .09s both}
+}
+@media (prefers-reduced-motion:reduce) {
+  .cr-expanded .lui-bar-card :is(.cr-ref,.lui-bar-send,.lui-et-add) {animation:none}
+}
+@media (max-width:330px){
+  .cr-formula {display:none}
+}
+@media (max-width:400px){
+  .cr-swatch .cr-beautify {padding:0 4px}
+  .cr-results :is(.cr-route,.cr-item) {gap:6px}
+}
+.cr-notice {position:fixed;z-index:1060;left:50%;bottom:94px;transform:translateX(-50%);padding:6px 10px 6px 14px;gap:8px}
+.cr-notice button {color:var(--kd-color-text-brand)}
+.cr-notice button.cr-tool {padding:0 3px;color:var(--cr-muted)}
+.et-grid td[data-cr-style=high] {background:#ffebc5!important;color:#924803!important}
+.et-grid td[data-cr-style=bar] {background:linear-gradient(90deg,#86baf0 0,#cee7ff var(--bar),transparent var(--bar))!important;color:#14314e!important}
+.et-grid td[data-cr-style=grid] {box-shadow:inset 1px 1px #9ab8d3;background:white!important}
+.et-grid td[data-cr-style=white] {background:white!important}
+.et-grid td[data-cr-style=stripe] {background:#e5f2ff!important}
+.et-grid td[data-cr-style^=head] {background:white!important;color:#245986!important;font-weight:600;box-shadow:inset 0 -1px #5f99d1}
+.et-grid td[data-cr-style=head1] {background:#d9edff!important}
+.et-grid td[data-cr-style=head2] {background:#4689c6!important;color:white!important}
+.et-grid td[data-cr-display]:not(.cell-editing) {font-size:0!important}
+.et-grid td[data-cr-display]:not(.cell-editing)::after {content:attr(data-cr-display);font-size:12px}
+@media (max-width:480px){.cr-caption{display:none}.cr-switch{left:5px}.cr-composer .lui-et-inline-chips{max-width:52%}}
+
+/* 方案 3：标题、建议与输入框共用一个面板，结果优先，提示词跟随输入框。 */
+.lui-tbl-btn.range-tools.cr-first,.lui-bar.cr-expanded.cr-first {
+  display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box;
+  height:auto;max-height:calc(100vh - 20px);max-width:calc(100vw - 20px);
+  padding:7px 9px 10px;gap:6px;overflow:hidden;background:var(--kd-color-fill-base);
+  border:1px solid var(--kd-color-line-regular);border-radius:12px;
+  box-shadow:0 4px 16px #172b421a,0 1px 4px #172b420a;
+  color:var(--kd-color-text-primary);font-size:13px;font-weight:400;
+}
+.range-tools.cr-first {width:312px}
+.cr-first-head {display:flex;align-items:center;justify-content:space-between;flex:none;height:26px}
+.cr-first-title {
+  display:flex;align-items:center;gap:6px;height:100%;flex:1;padding:0 4px;cursor:text;
+  border:none;background:transparent;color:var(--kd-color-text-secondary);font:inherit;line-height:18px;
+}
+.cr-first-head .range-gear {width:26px;height:26px;padding:0;animation:none;--kd-color-icon-primary:var(--kd-color-icon-secondary)}
+.cr-first-head .range-gear::before {display:none}
+.cr-first .range-questions:not([hidden]) {
+  position:static;display:flex;min-height:0;width:100%;max-width:100%;padding:0;animation:none;
+}
+.cr-first .cr-results[data-kind] {
+  position:static;width:100%;max-width:100%;min-height:0;padding:0;overflow:auto;overscroll-behavior:contain;
+  background:transparent;border:0;border-radius:6px;box-shadow:none;animation:none;
+}
+.cr-first .cr-head,.cr-first .cr-brand,.cr-first .lui-et-entry>svg {display:none}
+.cr-first .cr-content,.cr-first .cr-routes {flex:none}
+.cr-first .cr-route .cr-task {min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cr-first .cr-fill:not(:hover,:focus-visible) .cr-destination {visibility:hidden}
+.cr-first .cr-style {padding-bottom:0}
+.cr-first .cr-swatch {flex-basis:95px}
+.cr-first .cr-chart .cr-plot svg {height:94px;max-height:94px}
+.range-tools.cr-first .lui-et-entry,.lui-bar.cr-first .lui-bar-card {
+  display:flex;align-items:center;box-sizing:border-box;flex:none;gap:4px;margin:0 3px;
+  width:auto;height:auto;min-height:34px;padding:2px 4px 2px 11px;overflow:hidden;
+  background:var(--kd-color-fill-light);border:1px solid transparent;border-radius:9px;
+  box-shadow:none;animation:none;
+}
+.range-tools.cr-first .lui-et-entry span {margin:0;font-size:13px;line-height:20px}
+.lui-bar.cr-first .lui-bar-card:focus-within {
+  border-color:color-mix(in srgb,var(--kd-color-brand-normal) 40%,transparent);
+  background:var(--kd-color-fill-base);
+}
+.cr-first .lui-bar-input {
+  flex:1 1 auto;align-self:center;min-height:0;width:0;padding:0;font-size:13px;line-height:22px;
+}
+.cr-first .lui-et-add,.cr-first .cr-ref,.lui-bar.cr-first.lui-et-composer .lui-bar-send {display:none;animation:none}
+.cr-first.cr-has-result.is-empty .lui-et-inline-chips {display:flex;flex:0 1 auto;max-width:calc(100% - 110px);min-width:0;margin-left:0}
+.cr-first .lui-chip-list {gap:4px}
+.cr-first .lui-chip {flex:none;line-height:18px;padding:3px 8px;font-size:12px}
+.cr-first .lui-chip:hover {background:var(--kd-color-state-hover)}
+.lui-bar.cr-first:not(.is-empty) .lui-bar-card {
+  display:grid;grid-template-columns:26px minmax(0,1fr) 28px;grid-template-rows:auto 28px;
+  gap:5px;padding:7px 8px 6px 10px;
+}
+.cr-first:not(.is-empty) .lui-bar-input {width:100%;grid-area:1/1/2/4}
+.cr-first:not(.is-empty) :is(.lui-et-add,.cr-ref),.lui-bar.cr-first.lui-et-composer:not(.is-empty) .lui-bar-send {display:inline-flex}
+.cr-first .lui-et-file-note {order:2}
+@media (prefers-reduced-motion:no-preference) {
+  .range-tools.cr-first {transform-origin:top left;animation:cr-unfold .16s ease-out}
+  .cr-first.cr-has-result.is-empty .lui-et-inline-chips {animation:cr-reveal .14s .1s both}
+  @keyframes cr-unfold {from {clip-path:inset(0 calc(100% - 30px) calc(100% - 30px) 0 round 8px)}to {clip-path:inset(0 round 12px)}}
+}
