@@ -189,6 +189,8 @@
   }
 
   var ET_CANVAS_ICONS = {"symbol_cross": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" requiredCustomFeatures=\"data-kd-color-scheme\" km_stroke-width=\"1\" km_darkmode=\"true\"><desc>加号l16_increase</desc><style>\n    .kd-stroke-width-icon-bold { \n       stroke-width: var(--kd-stroke-width-icon-bold, 1.2px)\n    }\n    .kd-color-icon-primary {\n       fill: var(--kd-color-icon-primary, #333333);\n       stroke: var(--kd-color-icon-primary, #333333);\n       km_fill: #333333;\n       km_stroke: #333333;\n       km_darkmode_fill: #C7C7C7;\n       km_darkmode_stroke: #C7C7C7; \n    }</style><g id=\"group-0\" class=\"kd-color-icon-primary kd-stroke-width-icon-bold\"><path id=\"line\" d=\"M1.60156 7.59961H13.6016M7.60156 1.59961V13.5996\" stroke-linecap=\"round\" fill=\"none\" vector-effect=\"non-scaling-stroke\" stroke-linejoin=\"round\"/></g></svg>", "arrow_up_tail_l": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" requiredCustomFeatures=\"data-kd-color-scheme\" km_stroke-width=\"1\" km_darkmode=\"true\"><desc>返回上级_左箭头_大号_上一级_返回_后退</desc><style>\n    .kd-stroke-width-icon-bold { \n       stroke-width: var(--kd-stroke-width-icon-bold, 1.2px)\n    }\n    .kd-color-icon-primary {\n       fill: var(--kd-color-icon-primary, #333333);\n       stroke: var(--kd-color-icon-primary, #333333);\n       km_fill: #333333;\n       km_stroke: #333333;\n       km_darkmode_fill: #C7C7C7;\n       km_darkmode_stroke: #C7C7C7; \n    }</style><g id=\"group-0\" class=\"kd-color-icon-primary kd-stroke-width-icon-bold\"><path id=\"area1\" d=\"M7.5 15V1M7.5 1L12.5 5.74976M7.5 1L2.5 5.74976\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" vector-effect=\"non-scaling-stroke\"/></g></svg>", "ai_edit": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" requiredCustomFeatures=\"data-kd-color-scheme\" km_stroke-width=\"1\" km_darkmode=\"true\"><desc>笔_编辑</desc><style>\n    .kd-stroke-width-icon-regular { \n       stroke-width: var(--kd-stroke-width-icon-regular, 1px)\n    }\n    .kd-color-icon-primary {\n       fill: var(--kd-color-icon-primary, #333333);\n       stroke: var(--kd-color-icon-primary, #333333);\n       km_fill: #333333;\n       km_stroke: #333333;\n       km_darkmode_fill: #C7C7C7;\n       km_darkmode_stroke: #C7C7C7; \n    }</style><g id=\"group-0\" class=\"kd-color-icon-primary kd-stroke-width-icon-regular\"><path id=\"line\" d=\"M10.3047 6.23047L12.6673 8.59313\" stroke-linejoin=\"round\" fill=\"none\" vector-effect=\"non-scaling-stroke\"/><path id=\"line_2\" d=\"M11.829 4.6688L5.02951 11.1047C4.74251 11.3764 4.54241 11.727 4.45449 12.1122L4.00442 14.0842C3.95529 14.2995 4.14768 14.4923 4.36304 14.4436L6.39867 13.9835C6.74729 13.9047 7.06842 13.7339 7.32866 13.489L14.148 7.06928C14.5587 6.68261 14.5685 6.03293 14.1697 5.63405L13.2236 4.68795C12.8406 4.30499 12.2224 4.2965 11.829 4.6688Z\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" vector-effect=\"non-scaling-stroke\"/></g><g id=\"group-1\" class=\"kd-color-icon-primary kd-stroke-width-icon-regular\"><path id=\"Subtract\" d=\"M3.5 3C3.58821 3 3.66236 3.06578 3.68281 3.15159C3.77213 3.52625 3.82562 3.73318 3.9082 3.91602C4.14383 4.43734 4.56176 4.85504 5.08301 5.09082C5.26559 5.17339 5.47246 5.22675 5.84644 5.31595C5.93285 5.33656 6 5.41117 6 5.5C6 5.58824 5.93322 5.66237 5.8474 5.68288C5.47271 5.77241 5.26578 5.82653 5.08301 5.90918C4.56176 6.14496 4.14383 6.56266 3.9082 7.08398C3.82569 7.26666 3.77205 7.47335 3.68284 7.84739C3.66236 7.93322 3.58824 8 3.5 8C3.41117 8 3.33657 7.93284 3.31599 7.84643C3.22711 7.4731 3.17423 7.26647 3.0918 7.08398C2.85617 6.56266 2.43823 6.14496 1.91699 5.90918C1.73407 5.82646 1.52688 5.77249 1.15158 5.68286C1.06578 5.66237 1 5.58821 1 5.5C1 5.4112 1.06616 5.33656 1.15253 5.31597C1.52714 5.22667 1.73425 5.17346 1.91699 5.09082C2.43824 4.85504 2.85617 4.43734 3.0918 3.91602C3.1743 3.73337 3.22703 3.5265 3.31601 3.15254C3.33657 3.06616 3.41121 3 3.5 3Z\" stroke=\"none\"/><path id=\"Subtract_2\" d=\"M7.5 0.5C7.57057 0.5 7.62989 0.552627 7.64625 0.62127C7.7177 0.920997 7.76049 1.08654 7.82656 1.23281C8.01506 1.64987 8.34941 1.98403 8.76641 2.17266C8.91247 2.23871 9.07797 2.2814 9.37715 2.35276C9.44628 2.36925 9.5 2.42894 9.5 2.5C9.5 2.5706 9.44658 2.6299 9.37792 2.6463C9.07817 2.71793 8.91262 2.76122 8.76641 2.82734C8.34941 3.01597 8.01506 3.35013 7.82656 3.76719C7.76055 3.91333 7.71764 4.07868 7.64627 4.37791C7.62989 4.44658 7.57059 4.5 7.5 4.5C7.42894 4.5 7.36925 4.44627 7.35279 4.37715C7.28169 4.07848 7.23938 3.91318 7.17344 3.76719C6.98494 3.35013 6.65059 3.01597 6.23359 2.82734C6.08725 2.76116 5.92151 2.71799 5.62126 2.64629C5.55262 2.62989 5.5 2.57057 5.5 2.5C5.5 2.42896 5.55292 2.36925 5.62203 2.35277C5.92171 2.28133 6.0874 2.23877 6.23359 2.17266C6.65059 1.98403 6.98494 1.64987 7.17344 1.23281C7.23944 1.0867 7.28162 0.921202 7.35281 0.622035C7.36925 0.552929 7.42896 0.5 7.5 0.5Z\" stroke=\"none\"/></g></svg>", "arrow_down_s": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" requiredCustomFeatures=\"data-kd-color-scheme\" km_stroke-width=\"1\" km_darkmode=\"true\"><desc>下箭头16_大_Pdf_spin_down</desc><style>\n    .kd-stroke-width-icon-bold { \n       stroke-width: var(--kd-stroke-width-icon-bold, 1.2px)\n    }\n    .kd-color-icon-secondary {\n       fill: var(--kd-color-icon-secondary, #757575);\n       stroke: var(--kd-color-icon-secondary, #757575);\n       km_fill: #757575;\n       km_stroke: #757575;\n       km_darkmode_fill: #C7C7C7;\n       km_darkmode_stroke: #C7C7C7; \n    }</style><g id=\"group-0\" class=\"kd-color-icon-secondary kd-stroke-width-icon-bold\"><path id=\"area1\" d=\"M12 6.5L8.00718 10H7.99262L4 6.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" vector-effect=\"non-scaling-stroke\"/></g></svg>"};
+  // 与 AI 建表的发送入口使用同一款 KDicon-pro 小号箭头。
+  ET_CANVAS_ICONS.arrow_up_tail_s = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" requiredCustomFeatures=\"data-kd-color-scheme\" km_stroke-width=\"1\" km_darkmode=\"true\"><desc>升序16_上箭头_小号_升序_排序_向上_level_up</desc><style>\n    .kd-stroke-width-icon-bold { \n       stroke-width: var(--kd-stroke-width-icon-bold, 1.2px)\n    }\n    .kd-color-icon-primary {\n       fill: var(--kd-color-icon-primary, #333333);\n       stroke: var(--kd-color-icon-primary, #333333);\n       km_fill: #333333;\n       km_stroke: #333333;\n       km_darkmode_fill: #C7C7C7;\n       km_darkmode_stroke: #C7C7C7; \n    }</style><g id=\"group-0\" class=\"kd-color-icon-primary kd-stroke-width-icon-bold\"><path id=\"area1\" d=\"M7.5 13.5V3M10.5 5.5L7.50707 2.50707C7.50317 2.50317 7.49683 2.50317 7.49293 2.50707L4.5 5.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\" vector-effect=\"non-scaling-stroke\"/></g></svg>";
   var etCanvasIconSequence = 0;
   function etCanvasIcon(name) {
     var raw = ET_CANVAS_ICONS[name], suffix = '-et-canvas-' + (++etCanvasIconSequence), ids = [];
@@ -330,15 +332,6 @@
       if (settingsEl && !settingsEl.contains(e.target) && (!hoverTipEl || !hoverTipEl.contains(e.target))) closeSettings();
     }, true);
     document.addEventListener('keydown', function (e) {
-      // 仅在选区的首条提示词可见时接管 Tab，其他场景仍走表格导航。
-      if (e.key==='Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey &&
-          !e.repeat && !e.isComposing && !e.defaultPrevented && !hoverTipEl &&
-          tblBtnEl?.acceptHint && (e.target.matches?.('.et-grid-wrap') || e.target===tblBtnEl.firstElementChild)) {
-        e.preventDefault();
-        e.stopPropagation();
-        tblBtnEl.acceptHint();
-        return;
-      }
       if (tblBtnEl && cur && cur.tab.type==='et' &&
           e.target.closest('.et-grid-wrap') && (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Delete','Backspace'].includes(e.key) ||
           (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey))) closeTblBtn();
@@ -740,7 +733,7 @@
     };
   }
 
-  // 只精简停留时的展示文案，接受建议时仍回填完整指令。
+  // 停留入口发送所见短文案，输入框内的推荐仍回填完整指令。
   function idleHint(item) {
     const prompt=item.prompt || item.label;
     const brief = {
@@ -758,7 +751,7 @@
   function mountRangeEntry(entry, ctx, restoring) {
     var logo = entry.querySelector('button');
     const initialItems = CanvasResults.mode===1 ? null : chipsForContext(ctx);
-    var idle, pinned, leave, request, gear, questions, caption;
+    var idle, pinned, leave, request, gear, questions, caption, sendHint;
     var originalPosition = entry.style.cssText;
     const sourceTab = cur.tab;
     entry.dismissDemo = collapse;
@@ -792,12 +785,10 @@
       clearTimeout(leave);
     }
     function clearHint() {
-      if (!entry.acceptHint) return;
-      delete entry.acceptHint;
+      if (!sendHint) return;
+      sendHint.remove();
+      sendHint=null;
       logo.onmousemove=null;
-      logo.querySelector('kbd')?.remove();
-      logo.removeAttribute('aria-keyshortcuts');
-      logo.setAttribute('aria-label','AI 编辑');
       entry.classList.remove('range-hint','range-hint-left');
     }
     entry.dispose = function () {
@@ -826,7 +817,7 @@
       leave = setTimeout(function () {
         if (entry.matches(':hover, :focus-within')) return;
         if (hoverTipEl && hoverTipEl.matches(':hover, :focus-within')) return;
-        if (entry.acceptHint) questions.hidden=true;
+        if (sendHint) questions.hidden=true;
         if (pinned) closeHoverTip();
         else collapse();
       }, 150);
@@ -879,17 +870,25 @@
         }
       }
       if (suggestion) {
-        const prompt=suggestion.prompt || suggestion.label;
+        const prompt=idleHint(suggestion);
         entry.classList.add('range-hint');
-        caption.textContent=idleHint(suggestion);
-        logo.appendChild(el('<kbd aria-hidden="true">Tab</kbd>'));
-        logo.setAttribute('aria-label','AI 编辑，按 Tab 填入'+prompt);
-        logo.setAttribute('aria-keyshortcuts','Tab');
-        entry.acceptHint=()=>routeTask(ctx,suggestion);
-        if(rect.left + entry.offsetWidth > innerWidth - 8){
+        caption.textContent=prompt;
+        // 独立发送按钮不经过输入态，保留焦点和表格原有的 Tab 导航。
+        sendHint=el('<button type="button" class="lui-bar-send range-send" title="发送" aria-label="发送">'+etCanvasIcon('arrow_up_tail_s')+'</button>');
+        sendHint.disabled=!!Agent.sessions[sourceTab.id]?.processing;
+        sendHint.onclick=()=>{
+          if (!entry.isConnected || entry!==tblBtnEl || cur?.tab!==sourceTab) return;
+          // 短文案沿用已有的计算剧本，消息气泡仍显示用户看到的提示词。
+          const mockKeyword=({'汇总销量':'求和','平均单价':'平均值'})[suggestion.label];
+          submit(mockKeyword ? {...ctx,mockKeyword} : ctx,prompt);
+        };
+        gear.before(sendHint);
+        // 为悬停出现的方形设置按钮留出屏幕空间，固定左边缘，避免发送键移出鼠标。
+        const expandedWidth=entry.offsetWidth-gear.offsetWidth+gear.offsetHeight;
+        if(rect.left + expandedWidth > innerWidth - 8){
           entry.classList.add('range-hint-left');
-          entry.style.left='auto';
-          entry.style.right=Math.max(8,Math.min(innerWidth-rect.right,innerWidth-entry.offsetWidth-8))+'px';
+          entry.style.right='auto';
+          entry.style.left=Math.max(8,Math.min(rect.left,innerWidth-8-expandedWidth))+'px';
         }
         // 展开后即使覆盖了静止的鼠标，也不主动弹出列表。
         logo.onmousemove=()=>{

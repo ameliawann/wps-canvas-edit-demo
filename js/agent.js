@@ -903,7 +903,7 @@
     msg.streaming = true; msg.steps = []; msg.feedback = '';
     if (oldBox && oldBox.isConnected) oldBox.replaceWith(aiMsg(s, msg));
     s.processing = true; syncInput(s); updateWorking(s, msg);
-    play(s, msg, route(s.type, previous.text));
+    play(s, msg, route(s.type, msg.ctx?.mockKeyword || previous.text));
   }
 
   /* 单个步骤 DOM；进行中的步骤把引用挂到 step.ui 供增量追加 */
@@ -977,6 +977,10 @@
 
   /* 输入区状态：处理中 → 禁编辑 + placeholder 变「正在处理中…」 */
   function syncInput(s) {
+    if (s.type === 'et' && s.tabId === App.activeId) {
+      const hintSend = document.querySelector('.range-hint .range-send');
+      if (hintSend) hintSend.disabled = s.processing;
+    }
     if (!s.view) return;
     var canEdit = !s.processing;
     if (s.view.input.getAttribute('contenteditable') !== String(canEdit)) {
@@ -1034,7 +1038,7 @@
     syncInput(s);
     scrollToEnd(s, true);
 
-    play(s, am, route(s.type, text));
+    play(s, am, route(s.type, ctx?.mockKeyword || text));
   }
 
   /* 关键词路由：命中剧本；否则兜底（改这里：匹配规则）。
