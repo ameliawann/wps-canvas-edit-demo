@@ -330,6 +330,15 @@
       if (settingsEl && !settingsEl.contains(e.target) && (!hoverTipEl || !hoverTipEl.contains(e.target))) closeSettings();
     }, true);
     document.addEventListener('keydown', function (e) {
+      // 仅在选区的首条提示词可见时接管 Tab，其他场景仍走表格导航。
+      if (e.key==='Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey &&
+          !e.repeat && !e.isComposing && !e.defaultPrevented && !hoverTipEl &&
+          tblBtnEl?.acceptHint && (e.target.matches?.('.et-grid-wrap') || e.target===tblBtnEl.firstElementChild)) {
+        e.preventDefault();
+        e.stopPropagation();
+        tblBtnEl.acceptHint();
+        return;
+      }
       if (tblBtnEl && cur && cur.tab.type==='et' &&
           e.target.closest('.et-grid-wrap') && (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Delete','Backspace'].includes(e.key) ||
           (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey))) closeTblBtn();
@@ -364,7 +373,7 @@
       LUI.onTblRangeSel(cur.tab);
     }
     window.addEventListener('scroll', function (event) {
-      if (barEl && barEl.reflow && barEl.classList.contains('cr-expanded')) {
+      if (barEl && barEl.reflow) {
         if (event.target===cur.root.querySelector('.et-grid-wrap')) barEl.reflow(true);
         return;
       }
@@ -383,7 +392,7 @@
     }, true);
     window.addEventListener('resize', function () {
       repositionSelection();
-      if (barEl && barEl.reflow && barEl.classList.contains('cr-expanded')) {barEl.reflow(true);return;}
+      if (barEl && barEl.reflow) {barEl.reflow(true);return;}
       if (barEl && barCtx) { if (barCtx.type === 'chart') placeChartBar(barEl, barCtx.rect); else placeFixed(barEl, barCtx.rect, false); }
     });
   }
@@ -444,11 +453,7 @@
       var wrap = cell.closest('.et-grid-wrap').getBoundingClientRect();
       var anchor = cur.root.querySelector('td[data-r="' + rng.r1 + '"][data-c="' + rng.c1 + '"]').getBoundingClientRect();
       if (rect.right <= wrap.left || rect.bottom <= wrap.top || anchor.left >= wrap.right || anchor.top >= wrap.bottom) return;
-      rect = {
-        right: Math.max(wrap.left, Math.min(rng.c2 === 23 ? anchor.right : rect.right, wrap.right-48)),
-        bottom: Math.max(wrap.top, Math.min(rng.r2 === 100 ? anchor.bottom : rect.bottom, wrap.bottom-48)),
-        top: anchor.top
-      };
+      rect = rangeCorner(rng,anchor,rect,wrap);
     }
     /* 表格圈选入口固定为灵犀头像，独立打开画布输入框。 */
     tblBtnEl = el('<div class="lui-tbl-btn' + (tab.type === 'et' ? ' lui-et-tbl-btn' : '') + '">' + (tab.type === 'et' ? etIconEntryHtml() : aiEntryHtml()) + '</div>');
@@ -646,7 +651,7 @@
     const query = (item.prompt || item.label).replace(/[。！？]+$/, '');
     if(CanvasResults.fillsInput(item)){
       if(!barEl){
-        if(CanvasResults.mode!==1 && tblBtnEl?.openComposer)tblBtnEl.openComposer();
+        if(tblBtnEl?.openComposer)tblBtnEl.openComposer();
         else openBar(ctx,'');
       }
       const input=barEl.querySelector('.lui-bar-input');
@@ -726,22 +731,54 @@
       {duration:180,easing:'ease-out'});
   }
 
+  // 整行、整列选区沿用首格的可见边，避免输入框被定位到表格末尾。
+  function rangeCorner(rng,first,last,wrap) {
+    return {
+      right: Math.max(wrap.left, Math.min(rng.c2 === 23 ? first.right : last.right, wrap.right-48)),
+      bottom: Math.max(wrap.top, Math.min(rng.r2 === 100 ? first.bottom : last.bottom, wrap.bottom-48)),
+      top: first.top
+    };
+  }
+
+  // 只精简停留时的展示文案，接受建议时仍回填完整指令。
+  function idleHint(item) {
+    const prompt=item.prompt || item.label;
+    const brief = {
+      '检查编号':'检查编号位数', '平均单价':'计算均价', '翻译中文':'译成中文',
+      '填表明细':'补充明细', '填充录入':'补全选区', '统一比例':'统一百分比',
+      '统一金额':'统一金额格式', '统一日期':'统一日期格式', '检查引用':'检查公式引用',
+      '筛选':'筛选记录', '分列':'拆分内容', '求和':prompt.includes('每列')?'按列求和':'选区求和',
+      '分类计数':prompt.replace(/^统计各(.+)的订单数$/,'各$1订单数'),
+      '分类汇总':prompt.replace('客户名称','客户').replace(/^按(.+)汇总/,'各$1')
+    };
+    const text=brief[item.label] || item.label;
+    return text.length<=6 ? text : item.label;
+  }
+
   function mountRangeEntry(entry, ctx, restoring) {
-    var logo = entry.querySelector('button'), items = chipsForContext(ctx);
+    var logo = entry.querySelector('button');
+    const initialItems = CanvasResults.mode===1 ? null : chipsForContext(ctx);
     var idle, pinned, leave, request, gear, questions, caption;
     var originalPosition = entry.style.cssText;
     const sourceTab = cur.tab;
     entry.dismissDemo = collapse;
     function startRequest() {
       if (request) return request;
+      const items=initialItems || chipsForContext(ctx);
       // 模拟模型响应。入口和输入框共享同一个请求，切换形态不重启。
-      request = { pending: true };
+      // 1 月只取提示词。切换到方案 2、3 时按需生成同一选区的即时结果。
+      let analysis;
+      request = {
+        pending: true,
+        get result() {
+          if (this.pending || CanvasResults.mode===1) return null;
+          if (analysis===undefined) analysis=CanvasResults.analyze(sourceTab,ctx);
+          return analysis;
+        }
+      };
       request.done = new Promise(function (resolve) {
         setTimeout(function () {
           request.pending = false;
-          if (entry.isConnected || (barEl && barEl.rangeRequest === request)) {
-            request.result = CanvasResults.analyze(sourceTab,ctx);
-          }
           resolve(items);
         }, 1000);
       });
@@ -754,7 +791,17 @@
     function cancelLeave() {
       clearTimeout(leave);
     }
+    function clearHint() {
+      if (!entry.acceptHint) return;
+      delete entry.acceptHint;
+      logo.onmousemove=null;
+      logo.querySelector('kbd')?.remove();
+      logo.removeAttribute('aria-keyshortcuts');
+      logo.setAttribute('aria-label','AI 编辑');
+      entry.classList.remove('range-hint','range-hint-left');
+    }
     entry.dispose = function () {
+      clearHint();
       CanvasResults.clear();
       cancelIdle();
       cancelLeave();
@@ -762,6 +809,7 @@
     function collapse() {
       cancelLeave();
       if (!gear) return;
+      clearHint();
       closeHoverTip();
       CanvasResults.clear();
       logo.removeAttribute('aria-busy');
@@ -778,6 +826,7 @@
       leave = setTimeout(function () {
         if (entry.matches(':hover, :focus-within')) return;
         if (hoverTipEl && hoverTipEl.matches(':hover, :focus-within')) return;
+        if (entry.acceptHint) questions.hidden=true;
         if (pinned) closeHoverTip();
         else collapse();
       }, 150);
@@ -785,13 +834,13 @@
     entry.openComposer = logo.onclick = function () {
       openBar(ctx,'',{rangeRequest:startRequest(),origin:entry.getBoundingClientRect()});
     };
-    function expand(automatic) {
+    function expand(automatic, suggestion) {
       if (!entry.isConnected) return;
       cancelLeave();
       if (gear) return;
       cancelIdle();
       var rect = entry.getBoundingClientRect();
-      if (CanvasResults.mode!==3 && rect.left + 186 > innerWidth - 8) {
+      if (!suggestion && CanvasResults.mode!==3 && rect.left + 186 > innerWidth - 8) {
         entry.style.right = innerWidth - rect.right + 'px';
         entry.style.left = 'auto';
       }
@@ -807,7 +856,7 @@
         entry.insertBefore(questions,logo);
         updateSuggestionHeader(entry,startRequest());
       }else entry.append(gear,questions);
-      // 延时展开在当前选区常驻，后续移入移出不改变触发来源。
+      // 自动入口常驻，方案 1 的附加问题仅在用户主动移入后展示。
       pinned = automatic;
       var list = questions;
       if(startRequest().pending)logo.setAttribute('aria-busy','true');
@@ -829,6 +878,27 @@
           list.classList.toggle('above',r.top>innerHeight-r.bottom);
         }
       }
+      if (suggestion) {
+        const prompt=suggestion.prompt || suggestion.label;
+        entry.classList.add('range-hint');
+        caption.textContent=idleHint(suggestion);
+        logo.appendChild(el('<kbd aria-hidden="true">Tab</kbd>'));
+        logo.setAttribute('aria-label','AI 编辑，按 Tab 填入'+prompt);
+        logo.setAttribute('aria-keyshortcuts','Tab');
+        entry.acceptHint=()=>routeTask(ctx,suggestion);
+        if(rect.left + entry.offsetWidth > innerWidth - 8){
+          entry.classList.add('range-hint-left');
+          entry.style.left='auto';
+          entry.style.right=Math.max(8,Math.min(innerWidth-rect.right,innerWidth-entry.offsetWidth-8))+'px';
+        }
+        // 展开后即使覆盖了静止的鼠标，也不主动弹出列表。
+        logo.onmousemove=()=>{
+          if (!list.hidden || !list.childElementCount || gear.getAttribute('aria-expanded')==='true') return;
+          list.hidden=false;
+          fit();
+        };
+        gear.addEventListener('click',()=>{list.hidden=true;});
+      }
       fit();
       startRequest().done.then(function (results) {
         if (!list.isConnected) return;
@@ -837,16 +907,16 @@
         if(first)updateSuggestionHeader(entry,request);
         // 方案 2 和 3 的悬停卡只展示一组内容，优先即时结果，否则展示推荐提示词。
         if(!request.result && !results.length)return;
-        list.hidden=false;
-        if(request.result || CanvasResults.mode!==1){
-          list.setAttribute('aria-label',CanvasResults.mode!==1?'建议操作':request.result.name);
+        list.hidden=!!suggestion;
+        if(CanvasResults.mode!==1){
+          list.setAttribute('aria-label','建议操作');
           CanvasResults.surface(list,sourceTab,request.result,{
             fit,items:results,route:item=>routeTask(ctx,item),finish:()=>{request=null;collapse();}
           });
           if(first)revealSuggestions(entry);
           return;
         }
-        results.slice(0,3).forEach(function (item) {
+        results.slice(suggestion ? 1 : 0,3).forEach(function (item) {
           var button = el('<button type="button" class="ag-card"><span class="ag-card-icon">'+
             etCanvasIcon('ai_edit')+'</span><span class="ag-card-title">'+esc(item.title || item.prompt)+'</span></button>');
           button.onclick = function () { routeTask(ctx, item); };
@@ -858,7 +928,15 @@
     entry.onmouseenter = entry.onfocusin = function () { expand(false); };
     entry.onmouseleave = entry.onfocusout = scheduleLeave;
     if (restoring) return;
-    idle = setTimeout(function () { expand(true); }, 5000);
+    idle = setTimeout(function () {
+      if (CanvasResults.mode!==1) return expand(true);
+      // 请求期间保持头像。主动悬停、按键、点击或换区都会取消本次自动展示。
+      startRequest().done.then(results=>{
+        if (idle!==null && entry.isConnected && CanvasResults.mode===1 && results.length) {
+          expand(true,results[0]);
+        }
+      });
+    }, CanvasResults.mode===1 ? 3000 : 5000);
     document.addEventListener('keydown', cancelIdle, true);
   }
 
@@ -1038,7 +1116,7 @@
     }
     if (opts.cover) placeCover(barEl, opts.cover); // 覆盖在锚元素位置（补充要求覆盖决策条）
     else if (cur.tab.type === 'et' && ctx.type === 'chart') placeChartBar(barEl, ctx.rect);
-    else placeFixed(barEl, ctx.rect, !!opts.above); // 默认放选区/光标下方；opts.above=锚上方（缩略图整页入口）
+    else if (!opts.rangeRequest || CanvasResults.mode!==1) placeFixed(barEl, ctx.rect, !!opts.above);
 
     var input = barEl.querySelector('.lui-bar-input');
     var sendBtn = barEl.querySelector('.lui-bar-send');
@@ -1109,33 +1187,48 @@
         if (!composer.isConnected) return;
         const expanded=composer.classList.contains('cr-expanded');
         const result=composer.querySelector('.cr-results');
-        if(expanded){
-          if(reanchor){
-            editingTop=null;
-            const live=Editors.getContext(tab);
-            if(live && live.type==='cells'){
-              const wrap=cur.root.querySelector('.et-grid-wrap').getBoundingClientRect();
+        if(reanchor){
+          editingTop=null;
+          const live=Editors.getContext(tab);
+          if(live && live.type==='cells'){
+            const wrap=cur.root.querySelector('.et-grid-wrap').getBoundingClientRect();
+            if(expanded){
               anchor={left:Math.min(live.rect.right,wrap.right-48)+6,
                       top:Math.min(live.rect.bottom,wrap.bottom-48)+6};
+            }else{
+              const {r1,c1}=live.range;
+              const first=cur.root.querySelector('td[data-r="'+r1+'"][data-c="'+c1+'"]');
+              const corner=rangeCorner(live.range,first.getBoundingClientRect(),live.rect,wrap);
+              anchor={left:corner.right+6,top:corner.bottom+6};
             }
           }
-          if(composer.classList.contains('cr-first')){
-            composer.style.left=Math.max(8,Math.min(anchor.left,innerWidth-composer.offsetWidth-10))+'px';
-            composer.style.top=Math.max(8,Math.min(editingTop??anchor.top,innerHeight-composer.offsetHeight-10))+'px';
-            return;
-          }
-          const x=Math.min(anchor.left,innerWidth-composer.offsetWidth-10);
-          // 下方留出操作区，延迟返回和开始打字都不改变输入位置。
-          const reserve=Math.min(288,Math.round(innerHeight*.4));
-          const y=Math.min(anchor.top,innerHeight-100-reserve-16,innerHeight-composer.offsetHeight-16);
-          composer.style.left=Math.max(8,x)+'px';
-          composer.style.top=Math.max(8,y)+'px';
         }
+        if(!expanded){
+          // 先向右展开。右边不足时先缩窄输入框，再按剩余空间向左展开。
+          composer.style.width=Math.min(540,Math.max(408,innerWidth-anchor.left-8))+'px';
+          composer.classList.toggle('is-empty',!input.value.trim());
+          autoGrowInput(input);
+          const width=composer.getBoundingClientRect().width;
+          composer.style.left=Math.max(8,Math.min(anchor.left,innerWidth-width-8))+'px';
+          composer.style.top=Math.max(8,Math.min(anchor.top,innerHeight-composer.offsetHeight-8))+'px';
+          const submenu=composer.querySelector('.lui-et-submenu:not([hidden])');
+          if(submenu)submenu.classList.toggle('is-above',composer.getBoundingClientRect().bottom+submenu.offsetHeight+4>innerHeight-8);
+          return;
+        }
+        if(composer.classList.contains('cr-first')){
+          composer.style.left=Math.max(8,Math.min(anchor.left,innerWidth-composer.offsetWidth-10))+'px';
+          composer.style.top=Math.max(8,Math.min(editingTop??anchor.top,innerHeight-composer.offsetHeight-10))+'px';
+          return;
+        }
+        const x=Math.min(anchor.left,innerWidth-composer.offsetWidth-10);
+        // 下方留出操作区，延迟返回和开始打字都不改变输入位置。
+        const reserve=Math.min(288,Math.round(innerHeight*.4));
+        const y=Math.min(anchor.top,innerHeight-100-reserve-16,innerHeight-composer.offsetHeight-16);
+        composer.style.left=Math.max(8,x)+'px';
+        composer.style.top=Math.max(8,y)+'px';
         if(!result)return;
         const r=composer.getBoundingClientRect();
-        const above=!expanded && r.bottom+result.offsetHeight+14>innerHeight && r.top>innerHeight-r.bottom;
-        result.classList.toggle('above',above);
-        result.style.maxHeight=Math.max(72,(above?r.top:innerHeight-r.bottom)-16)+'px';
+        result.style.maxHeight=Math.max(72,innerHeight-r.bottom-16)+'px';
         result.style.overflowY='auto';
       }
       function renderResults(){
@@ -1154,7 +1247,7 @@
           editingTop=top-card.offsetTop;
         }else result?.remove();
         const active=req.result && !req.result.applied ? req.result : null;
-        if(!editing && (expanded || active) && !(first && req.pending)){
+        if(!editing && expanded && !(first && req.pending)){
           CanvasResults.surface(composer,tab,active,{
             fit,previous,items:chips||[],pending:req.pending,route:item=>routeTask(ctx,item),
             finish:()=>{renderResults();input.focus();}
@@ -1176,10 +1269,19 @@
         }
         autoGrowInput(input);
         card.getAnimations().forEach(animation=>animation.cancel());
-        if(!expanded)placeFixed(composer,ctx.rect,false);
+        if(expanded)composer.style.width='';
         renderResults();
-        if(!expanded || !from || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+        if(!from || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
         const to=card.getBoundingClientRect();
+        if(!expanded){
+          if(from===opts.origin){
+            const inset=[from.top-to.top,to.right-from.right,to.bottom-from.bottom,from.left-to.left]
+              .map(n=>Math.max(0,n)+'px').join(' ');
+            card.animate([{clipPath:'inset('+inset+' round 14px)'},{clipPath:'inset(-16px round 22px)'}],
+              {duration:180,easing:'ease-out'});
+          }
+          return;
+        }
         const motion={duration:240,easing:'cubic-bezier(.2,.75,.2,1)'};
         if(first){
           const target=composer.getBoundingClientRect();
@@ -1210,6 +1312,7 @@
       composer.refreshResults=()=>{
         composer.getAnimations().forEach(a=>a.cancel());
         setLayout(composer.getBoundingClientRect());
+        composer.querySelector('.lui-chips')?.refreshRangeLabels?.();
       };
       setLayout(opts.origin);
       if(req.pending)req.done.then(()=>{
@@ -1253,17 +1356,34 @@
     box.innerHTML = '<div class="lui-chip-list">'+chips.map(function (chip,i) {
       return '<button type="button" class="lui-chip" data-i="'+i+'"'+(chip.subs?' aria-haspopup="menu" aria-expanded="false"':'')+'>'+esc(chip.label)+'</button>';
     }).join('')+'</div>';
-    if (ctx.rangeTasks && ctx.type==='cells') {
-      box.querySelectorAll('[data-i]').forEach(function(b,i){
-        const item=chips[i];
-        b.title='在'+CanvasResults.serviceLabel(item)+'中填入提示词 · '+item.prompt;
-        if(item.label==='汇总销量')b.textContent='写求和公式';
-        if(!CanvasResults.fillsInput(item))b.insertAdjacentHTML('afterbegin','<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.5 9.5L2.5 2.5M2.5 8V2.5H8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-      });
-    }
     var subs = document.createElement('div'); subs.className = 'kd-menu lui-et-submenu'; subs.setAttribute('role','menu'); subs.setAttribute('aria-label','二级推荐指令'); subs.hidden = true; panel.appendChild(subs);
     subs.id = 'lui-et-suggestions-' + (++etCanvasIconSequence);
     box.querySelectorAll('[aria-haspopup]').forEach(function (button) { button.setAttribute('aria-controls', subs.id); });
+    if (ctx.rangeTasks && ctx.type==='cells') {
+      // 二级推荐只属于方案 1，不修改选区缓存或其他方案的服务去向。
+      const tasks=chips;
+      box.refreshRangeLabels=()=>{
+        const january=CanvasResults.mode===1;
+        chips=january ? tasks.map(RangeDemo.withFollowUps) : tasks;
+        box.querySelectorAll('[data-i]').forEach(function(b,i){
+          const item=chips[i];
+          b.textContent=item.label;
+          if(january){
+            b.title=item.prompt || item.label;
+            b.setAttribute('aria-haspopup','menu');
+            b.setAttribute('aria-controls',subs.id);
+            return;
+          }
+          b.removeAttribute('aria-haspopup');
+          b.removeAttribute('aria-controls');
+          b.removeAttribute('aria-expanded');
+          b.title='在'+CanvasResults.serviceLabel(item)+'中填入提示词 · '+item.prompt;
+          if(item.label==='汇总销量')b.textContent='写求和公式';
+          if(!CanvasResults.fillsInput(item))b.insertAdjacentHTML('afterbegin','<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.5 9.5L2.5 2.5M2.5 8V2.5H8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+        });
+        sync();
+      };
+    }
     function sync() {
       var text = input.value.trim(), normalized = text.replace(/[，,：:\s]+$/,'');
       panel.classList.toggle('is-empty', !text); sendBtn.disabled = !text;
@@ -1306,7 +1426,8 @@
       e.preventDefault();var items=Array.from(subs.querySelectorAll('[role="menuitem"]')),i=items.indexOf(document.activeElement);
       if(e.key==='Home')i=0;else if(e.key==='End')i=items.length-1;else i=(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;items[i].focus();
     });
-    sync();
+    if(box.refreshRangeLabels) box.refreshRangeLabels();
+    else sync();
   }
 
   function paintChips(box, chips, ctx, input, sendBtn) {

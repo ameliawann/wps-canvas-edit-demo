@@ -28,6 +28,22 @@
 .range-tools .lui-et-entry {width:150px;cursor:text;box-sizing:border-box}
 .range-tools .lui-et-entry span {font-size:13px;color:var(--kd-color-text-secondary);margin-left:2px;white-space:nowrap}
 .range-tools .lui-et-entry:hover svg .lx-eye {animation:none}
+/* 方案 1 停留后的入口只占一行，首条提示词与快捷键共用点击区。 */
+.lui-tbl-btn.range-hint {width:max-content;max-width:min(352px,calc(100vw - 16px))}
+.range-hint .lui-et-entry {width:auto;min-width:0;animation:none}
+.range-hint .lui-et-entry > span {overflow:hidden;text-overflow:ellipsis}
+.range-hint .lui-et-entry kbd {
+  flex:none;margin-left:4px;padding:0 4px;font:inherit;font-size:var(--kd-font-size-small);
+  line-height:16px;color:var(--kd-color-text-secondary);background:var(--kd-color-fill-light);
+  border:1px solid var(--kd-color-line-regular);border-radius:var(--kd-border-radius-small);
+}
+.range-hint .range-gear {flex:none}
+@media (prefers-reduced-motion:no-preference) {
+  .range-hint {animation:hint-reveal .2s ease-out}
+  .range-hint-left {animation-name:hint-reveal-left}
+  @keyframes hint-reveal {from{clip-path:inset(0 calc(100% - 28px) 0 0 round 6px)}to{clip-path:inset(-12px round 6px)}}
+  @keyframes hint-reveal-left {from{clip-path:inset(0 0 0 calc(100% - 28px) round 6px)}to{clip-path:inset(-12px round 6px)}}
+}
 .range-questions {max-width:calc(100vw - 16px)}
 .cr-results {width:268px;max-width:calc(100vw - 20px);padding:7px;position:relative;flex-direction:column;align-items:stretch;border-radius:10px}
 .cr-results svg {flex-shrink:0}
@@ -90,6 +106,8 @@
 .cr-composer .lui-et-inline-chips {max-width:65%;overflow-x:auto;scrollbar-width:none}
 .cr-composer .lui-chip {padding:4px 8px;font-size:12px}
 .cr-composer .lui-chip svg {color:var(--kd-color-icon-secondary);flex:none}
+/* 方案 1 的二级菜单独立定位，向上展开时不挤动输入框。 */
+.cr-composer:not(.cr-expanded) > .lui-et-submenu {position:absolute}
 .cr-composer>.cr-results {position:absolute;top:calc(100% + 6px);left:0;max-width:100%}
 .cr-composer>.cr-results.above {top:auto;bottom:calc(100% + 6px)}
 /* 方案 2 · 从入口原位展开，建议与输入框等宽。 */

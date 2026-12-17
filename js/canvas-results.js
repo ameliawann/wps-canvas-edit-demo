@@ -1,8 +1,8 @@
-/* 圈选结果演示：方案只决定呈现方式，选区识别、预览和提交共用。 */
+/* 1 月方案只回填提示词，方案 2、3 共用即时结果和专用服务。 */
 window.CanvasResults = (function () {
   'use strict';
-  const variants=['上下分区','展开输入与建议操作','建议优先 · 按需输入'];
-  let mode=3;
+  const variants=['仅推荐提示词','展开输入与建议操作','建议优先 · 按需输入'];
+  let mode=1;
   const key=(r,c)=>String.fromCharCode(65+c)+r;
   const number=v=>Number(v.replace(/[,￥¥]/g,''));
   const numeric=v=>/^[￥¥]?[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(v);
@@ -49,7 +49,7 @@ window.CanvasResults = (function () {
     bar.append(node('span','cr-prefix','圈选编辑'));
     bar.onmousedown=e=>e.preventDefault();
     const buttons=variants.map((desc,i)=>{
-      const b=button('方案 '+(i+1),()=>{
+      const b=button(i===0?'方案 1（1月方案）':'方案 '+(i+1),()=>{
         mode=i+1;
         sync();
         change();
@@ -325,7 +325,7 @@ window.CanvasResults = (function () {
         const detail=s.kind==='date'?dateText(s.dates[0],i):changes(s,i).length+' 个';
         resultRow(row,label,detail);
         row.setAttribute('aria-label','应用'+label+'，'+detail);
-        if(mode!==1)row.append(node('span','cr-action','应用'));
+        row.append(node('span','cr-action','应用'));
       });
     }else if(s.kind==='style'){
       styles.forEach((label,i)=>{
@@ -334,7 +334,7 @@ window.CanvasResults = (function () {
         const grid=node('div','cr-mini cr-mini'+i);
         for(let j=0;j<15;j++)grid.append(node('i'));
         tile.append(grid);
-        if(mode!==1)tile.append(node('span','cr-beautify','一键美化'));
+        tile.append(node('span','cr-beautify','一键美化'));
         body.append(tile);
       });
     }else if(s.kind==='chart'){
@@ -346,7 +346,7 @@ window.CanvasResults = (function () {
         s.chartType=picker.selectedIndex;
         body.querySelector('.cr-plot').replaceWith(plot(s));
       };
-      body.append(picker,plot(s),button(mode!==1?'插入图表':'插入到当前工作表中',()=>{insertChart(tab,s);finish();},'cr-insert'));
+      body.append(picker,plot(s),button('插入图表',()=>{insertChart(tab,s);finish();},'cr-insert'));
     }
   }
 
@@ -356,7 +356,7 @@ window.CanvasResults = (function () {
     format:{icon:'ai',label:'AI 条件格式'},
     translate:{icon:'translate',label:'翻译'}
   };
-  const fillsInput=item=>!Object.hasOwn(services,item.service);
+  const fillsInput=item=>mode===1 || !Object.hasOwn(services,item.service);
   const serviceLabel=item=>fillsInput(item)?'当前输入框':services[item.service].label;
   function routeButton(item,route){
     const fill=fillsInput(item);
@@ -378,7 +378,7 @@ window.CanvasResults = (function () {
     const root=actions.previous||node('section','cr-results');
     root.onApplied=actions.finish;
     root.dataset.kind=s?.kind||'tasks';
-    const heading=mode!==1?'建议操作':s.name;
+    const heading='建议操作';
     root.setAttribute('aria-label',heading);
     root.onmousedown=e=>{if(e.target.tagName!=='SELECT')e.preventDefault();};
     if(expanded && mode===3)host.querySelector('.lui-bar-card').before(root);
